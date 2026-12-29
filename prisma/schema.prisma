@@ -1,0 +1,111 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Operation {
+  alquiler
+  venta
+}
+
+enum PropertyType {
+  casa
+  departamento
+  duplex
+  otro
+}
+
+enum Currency {
+  ARS
+  USD
+  NO_ESPECIFICADO
+}
+
+enum Tristate {
+  si
+  no
+  no_especificado
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  nombre        String
+  apellido      String
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+  contacted     Contacted[]
+}
+
+model RefreshToken {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Source {
+  id            String           @id @default(uuid()) @db.Uuid
+  url           String           @unique
+  name          String
+  rentUrl       String?
+  saleUrl       String?
+  lastScrapedAt DateTime?
+  createdAt     DateTime         @default(now())
+}
+
+model Property {
+  id               String           @id @default(uuid()) @db.Uuid
+  titulo           String
+  descripcionCorta String
+  operacion        Operation
+  tipoPropiedad    PropertyType
+  precio           Decimal?         @db.Decimal(14, 2)
+  moneda           Currency
+  expensas         Decimal?         @db.Decimal(14, 2)
+  provincia        String
+  ciudad           String
+  barrio           String?
+  habitaciones     Int?
+  aceptaMascotas   Tristate
+  aceptaNinos      Tristate
+  aceptaEstudiantes Tristate
+  urlOriginal      String           @unique
+  imagenUrl        String?
+  fuente           String
+  contentHash      String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  lastSeenAt       DateTime         @default(now())
+  contactedBy      Contacted[]
+
+  @@index([operacion, provincia, tipoPropiedad])
+  @@index([moneda, precio])
+  @@index([createdAt])
+}
+
+model Contacted {
+  userId      String   @db.Uuid
+  propertyId  String   @db.Uuid
+  contactedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+}
+
+/// Bloques que la IA descartó: evita reenviarlos mientras no cambien.
+model IgnoredBlock {
+  url         String @id
+  contentHash String
+}

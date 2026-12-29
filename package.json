@@ -1,0 +1,56 @@
+{
+  "name": "cteshome-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST de un buscador inmobiliario (Clean Architecture)",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/main.ts",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "start": "node dist/src/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "scrape": "node --env-file=.env dist/src/scrape-once.js"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^8.5.0",
+    "@google/genai": "^3.12.0",
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "ipaddr.js": "^2.5.0",
+    "jsonwebtoken": "^9.0.3",
+    "node-cron": "^4.7.0",
+    "pino": "^10.4.0",
+    "playwright": "1.66.1",
+    "prisma": "~7.10.1",
+    "swagger-ui-express": "^5.0.1",
+    "tsx": "^4.23.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "~4.1.12",
+    "supertest": "^7.3.2",
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "@types/jsonwebtoken": "^9",
+    "@types/bcrypt": "^6",
+    "@types/cors": "^2",
+    "@types/cookie-parser": "^1",
+    "@types/swagger-ui-express": "^4",
+    "@types/supertest": "^7"
+  }
+}
